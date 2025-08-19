@@ -28,7 +28,7 @@
         "format": {
             "executor": "nx:run-commands",
             "options": {
-                "commands": ["bundle exec rubocop -A"],
+                "commands": ["echo bundle exec rubocop -A"],
                 "cwd": "sdk/ruby"
             },
             "cache": false

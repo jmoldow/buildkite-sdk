@@ -1,6 +1,5 @@
 from enum import Enum
 
-
 class Environment(Enum):
     # Always `true`
     BUILDKITE = "BUILDKITE"
@@ -11,9 +10,7 @@ class Environment(Enum):
     # The value of the `disconnect-after-job` [agent configuration option](/docs/agent/v3/configuration).
     BUILDKITE_AGENT_DISCONNECT_AFTER_JOB = "BUILDKITE_AGENT_DISCONNECT_AFTER_JOB"
     # The value of the `disconnect-after-idle-timeout` [agent configuration option](/docs/agent/v3/configuration).
-    BUILDKITE_AGENT_DISCONNECT_AFTER_IDLE_TIMEOUT = (
-        "BUILDKITE_AGENT_DISCONNECT_AFTER_IDLE_TIMEOUT"
-    )
+    BUILDKITE_AGENT_DISCONNECT_AFTER_IDLE_TIMEOUT = "BUILDKITE_AGENT_DISCONNECT_AFTER_IDLE_TIMEOUT"
     # The value of the `endpoint` [agent configuration option](/docs/agent/v3/configuration). This is set as an environment variable by the bootstrap and then read by most of the `buildkite-agent` commands.
     BUILDKITE_AGENT_ENDPOINT = "BUILDKITE_AGENT_ENDPOINT"
     # A list of the [experimental agent features](/docs/agent/v3#experimental-features) that are currently enabled. The value can be set using the `--experiment` flag on the [`buildkite-agent start` command](/docs/agent/v3/cli-start#starting-an-agent) or in your [agent configuration file](/docs/agent/v3/configuration).
@@ -43,22 +40,22 @@ class Environment(Enum):
     # The notification email of the user who authored the commit being built. May be **[unverified](#unverified-commits)**. This value can be blank in some situations, including builds manually triggered using API or Buildkite web interface.
     BUILDKITE_BUILD_AUTHOR_EMAIL = "BUILDKITE_BUILD_AUTHOR_EMAIL"
     # The name of the user who created the build. The value differs depending on how the build was created:
-    #
-    # - **Buildkite dashboard:** Set based on who manually created the build.
-    # - **GitHub webhook:** Set from the  **[unverified](#unverified-commits)** HEAD commit.
-    # - **Webhook:** Set based on which user is attached to the API Key used.
+# 
+# - **Buildkite dashboard:** Set based on who manually created the build.
+# - **GitHub webhook:** Set from the  **[unverified](#unverified-commits)** HEAD commit.
+# - **Webhook:** Set based on which user is attached to the API Key used.
     BUILDKITE_BUILD_CREATOR = "BUILDKITE_BUILD_CREATOR"
     # The notification email of the user who created the build. The value differs depending on how the build was created:
-    #
-    # - **Buildkite dashboard:** Set based on who manually created the build.
-    # - **GitHub webhook:** Set from the  **[unverified](#unverified-commits)** HEAD commit.
-    # - **Webhook:** Set based on which user is attached to the API Key used.
+# 
+# - **Buildkite dashboard:** Set based on who manually created the build.
+# - **GitHub webhook:** Set from the  **[unverified](#unverified-commits)** HEAD commit.
+# - **Webhook:** Set based on which user is attached to the API Key used.
     BUILDKITE_BUILD_CREATOR_EMAIL = "BUILDKITE_BUILD_CREATOR_EMAIL"
     # A colon separated list of non-private team slugs that the build creator belongs to. The value differs depending on how the build was created:
-    #
-    # - **Buildkite dashboard:** Set based on who manually created the build.
-    # - **GitHub webhook:** Set from the  **[unverified](#unverified-commits)** HEAD commit.
-    # - **Webhook:** Set based on which user is attached to the API Key used.
+# 
+# - **Buildkite dashboard:** Set based on who manually created the build.
+# - **GitHub webhook:** Set from the  **[unverified](#unverified-commits)** HEAD commit.
+# - **Webhook:** Set based on which user is attached to the API Key used.
     BUILDKITE_BUILD_CREATOR_TEAMS = "BUILDKITE_BUILD_CREATOR_TEAMS"
     # The UUID of the build.
     BUILDKITE_BUILD_ID = "BUILDKITE_BUILD_ID"
@@ -181,8 +178,8 @@ class Environment(Enum):
     # The access URL for your [private S3 bucket](/docs/agent/v3/cli-artifact#using-your-private-aws-s3-bucket), if you are using a proxy. The variable is read by the `buildkite-agent artifact upload` command, as well as during the artifact upload phase of [command steps](/docs/pipelines/command-step#command-step-attributes). The value can only be set by exporting the environment variable in the `environment`, `pre-checkout` or `pre-command` hooks.
     BUILDKITE_S3_ACCESS_URL = "BUILDKITE_S3_ACCESS_URL"
     # The Access Control List to be set on artifacts being uploaded to your [private S3 bucket](/docs/agent/v3/cli-artifact#using-your-private-aws-s3-bucket). The variable is read by the `buildkite-agent artifact upload` command, as well as during the artifact upload phase of [command steps](/docs/pipelines/command-step#command-step-attributes). The value can only be set by exporting the environment variable in the `environment`, `pre-checkout` or `pre-command` hooks.
-    #
-    # Must be one of the following values which map to [S3 Canned ACL grants](https://docs.aws.amazon.com/AmazonS3/latest/dev/acl-overview.html#canned-acl).
+# 
+# Must be one of the following values which map to [S3 Canned ACL grants](https://docs.aws.amazon.com/AmazonS3/latest/dev/acl-overview.html#canned-acl).
     BUILDKITE_S3_ACL = "BUILDKITE_S3_ACL"
     # The region of your [private S3 bucket](/docs/agent/v3/cli-artifact#using-your-private-aws-s3-bucket). The variable is read by the `buildkite-agent artifact upload` command, as well as during the artifact upload phase of [command steps](/docs/pipelines/command-step#command-step-attributes). The value can only be set by exporting the environment variable in the `environment`, `pre-checkout` or `pre-command` hooks.
     BUILDKITE_S3_DEFAULT_REGION = "BUILDKITE_S3_DEFAULT_REGION"
@@ -205,17 +202,15 @@ class Environment(Enum):
     # The number of minutes until Buildkite automatically cancels this job, if a timeout has been specified, otherwise it `false` if no timeout is set. Jobs that time out with an exit status of 0 are marked as "passed".
     BUILDKITE_TIMEOUT = "BUILDKITE_TIMEOUT"
     # Set to `"datadog"` to send metrics to the [Datadog APM](https://docs.datadoghq.com/tracing/) using `localhost:8126`, or `DD_AGENT_HOST:DD_AGENT_APM_PORT`.
-    #
-    # Also available as a [buildkite agent configuration option.](/docs/agent/v3/configuration#configuration-settings)
+# 
+# Also available as a [buildkite agent configuration option.](/docs/agent/v3/configuration#configuration-settings)
     BUILDKITE_TRACING_BACKEND = "BUILDKITE_TRACING_BACKEND"
     # The UUID of the build that triggered this build. This will be empty if the build was not triggered from another build.
     BUILDKITE_TRIGGERED_FROM_BUILD_ID = "BUILDKITE_TRIGGERED_FROM_BUILD_ID"
     # The number of the build that triggered this build or `""` if the build was not triggered from another build.
     BUILDKITE_TRIGGERED_FROM_BUILD_NUMBER = "BUILDKITE_TRIGGERED_FROM_BUILD_NUMBER"
     # The slug of the pipeline that was used to trigger this build or `""` if the build was not triggered from another build.
-    BUILDKITE_TRIGGERED_FROM_BUILD_PIPELINE_SLUG = (
-        "BUILDKITE_TRIGGERED_FROM_BUILD_PIPELINE_SLUG"
-    )
+    BUILDKITE_TRIGGERED_FROM_BUILD_PIPELINE_SLUG = "BUILDKITE_TRIGGERED_FROM_BUILD_PIPELINE_SLUG"
     # The name of the user who unblocked the build.
     BUILDKITE_UNBLOCKER = "BUILDKITE_UNBLOCKER"
     # The notification email of the user who unblocked the build.

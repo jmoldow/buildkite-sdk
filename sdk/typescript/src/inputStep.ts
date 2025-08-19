@@ -1,4 +1,4 @@
-import { DependsOn, Field } from './types'
+import { DependsOn, Field } from "./types";
 
 export interface InputStep {
     input: string;
