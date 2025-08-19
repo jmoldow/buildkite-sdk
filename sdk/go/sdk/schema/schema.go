@@ -1,4 +1,4 @@
-// This file was generated from JSON Schema using quicktype, do not modify it directly.
+// Code generated from JSON Schema using quicktype. DO NOT EDIT.
 // To parse and unparse this JSON data, add this code to your project and do:
 //
 //    schema, err := UnmarshalSchema(bytes)
@@ -24,28 +24,30 @@ func (r *Schema) Marshal() ([]byte, error) {
 type Schema struct {
 	Agents            *Agents                `json:"agents"`
 	Env               map[string]interface{} `json:"env,omitempty"`
-	Notify            []SchemaNotify         `json:"notify,omitempty"`
+	Image             *string                `json:"image,omitempty"`
+	Notify            []BuildNotify          `json:"notify,omitempty"`
 	// A list of steps                       
 	Steps             []SchemaStep           `json:"steps"`
 }
 
-type PurpleBuildNotify struct {
-	Email                *string                   `json:"email,omitempty"`
-	If                   *string                   `json:"if,omitempty"`
-	BasecampCampfire     *string                   `json:"basecamp_campfire,omitempty"`
-	Slack                *StickySlack              `json:"slack"`
-	Webhook              *string                   `json:"webhook,omitempty"`
-	PagerdutyChangeEvent *string                   `json:"pagerduty_change_event,omitempty"`
-	GithubCommitStatus   *PurpleGithubCommitStatus `json:"github_commit_status,omitempty"`
-	GithubCheck          map[string]interface{}    `json:"github_check,omitempty"`
+// Array of notification options for this step
+type BuildNotify struct {
+	Email                *string                `json:"email,omitempty"`
+	If                   *string                `json:"if,omitempty"`
+	BasecampCampfire     *string                `json:"basecamp_campfire,omitempty"`
+	Slack                *Slack                 `json:"slack"`
+	Webhook              *string                `json:"webhook,omitempty"`
+	PagerdutyChangeEvent *string                `json:"pagerduty_change_event,omitempty"`
+	GithubCommitStatus   *GithubCommitStatus    `json:"github_commit_status,omitempty"`
+	GithubCheck          map[string]interface{} `json:"github_check,omitempty"`
 }
 
-type PurpleGithubCommitStatus struct {
+type GithubCommitStatus struct {
 	// GitHub commit status name        
 	Context                     *string `json:"context,omitempty"`
 }
 
-type PurpleSlack struct {
+type NotifySlackObject struct {
 	Channels []string `json:"channels,omitempty"`
 	Message  *string  `json:"message,omitempty"`
 }
@@ -53,11 +55,12 @@ type PurpleSlack struct {
 // Waits for previous steps to pass before continuing
 type GroupStepClass struct {
 	AllowDependencyFailure                                                                   *AllowDependencyFailureUnion `json:"allow_dependency_failure"`
+	AllowedTeams                                                                             *AllowedTeams                `json:"allowed_teams"`
 	// The label of the block step                                                                                        
 	Block                                                                                    *Block                       `json:"block"`
 	// The state that the build is set to when the build is blocked by this block step                                    
 	BlockedState                                                                             *BlockedState                `json:"blocked_state,omitempty"`
-	Branches                                                                                 *Branches                    `json:"branches"`
+	Branches                                                                                 *AllowedTeams                `json:"branches"`
 	DependsOn                                                                                *DependsOn                   `json:"depends_on"`
 	Fields                                                                                   []Field                      `json:"fields,omitempty"`
 	ID                                                                                       *string                      `json:"id,omitempty"`
@@ -72,7 +75,7 @@ type GroupStepClass struct {
 	Input                                                                                    *Input                       `json:"input"`
 	Agents                                                                                   *Agents                      `json:"agents"`
 	// The glob path/s of artifacts to upload once this step has finished running                                         
-	ArtifactPaths                                                                            []string                     `json:"artifact_paths"`
+	ArtifactPaths                                                                            *AllowedTeams                `json:"artifact_paths"`
 	Cache                                                                                    *Cache                       `json:"cache"`
 	CancelOnBuildFailing                                                                     *AllowDependencyFailureUnion `json:"cancel_on_build_failing"`
 	// The commands to run on the agent                                                                                   
@@ -89,9 +92,9 @@ type GroupStepClass struct {
 	// this attribute, you must also define concurrency_group and concurrency.                                            
 	ConcurrencyMethod                                                                        *ConcurrencyMethod           `json:"concurrency_method,omitempty"`
 	Env                                                                                      map[string]interface{}       `json:"env,omitempty"`
+	Image                                                                                    *string                      `json:"image,omitempty"`
 	Matrix                                                                                   *MatrixUnion                 `json:"matrix"`
-	// Array of notification options for this step                                                                        
-	Notify                                                                                   []BlockStepNotify            `json:"notify,omitempty"`
+	Notify                                                                                   []DNotify                    `json:"notify,omitempty"`
 	// The number of parallel jobs that will be created based on this step                                                
 	Parallelism                                                                              *int64                       `json:"parallelism,omitempty"`
 	Plugins                                                                                  *Plugins                     `json:"plugins"`
@@ -125,11 +128,12 @@ type GroupStepClass struct {
 
 type BlockStep struct {
 	AllowDependencyFailure                                                            *AllowDependencyFailureUnion `json:"allow_dependency_failure"`
+	AllowedTeams                                                                      *AllowedTeams                `json:"allowed_teams"`
 	// The label of the block step                                                                                 
 	Block                                                                             *string                      `json:"block,omitempty"`
 	// The state that the build is set to when the build is blocked by this block step                             
 	BlockedState                                                                      *BlockedState                `json:"blocked_state,omitempty"`
-	Branches                                                                          *Branches                    `json:"branches"`
+	Branches                                                                          *AllowedTeams                `json:"branches"`
 	DependsOn                                                                         *DependsOn                   `json:"depends_on"`
 	Fields                                                                            []Field                      `json:"fields,omitempty"`
 	ID                                                                                *string                      `json:"id,omitempty"`
@@ -152,7 +156,7 @@ type Field struct {
 	// The value that is pre-filled in the text field                                                                      
 	//                                                                                                                     
 	// The value of the option(s) that will be pre-selected in the dropdown                                                
-	Default                                                                                   *Branches                    `json:"default"`
+	Default                                                                                   *AllowedTeams                `json:"default"`
 	// The format must be a regular expression implicitly anchored to the beginning and end of                             
 	// the input and is functionally equivalent to the HTML5 pattern attribute.                                            
 	Format                                                                                    *string                      `json:"format,omitempty"`
@@ -205,14 +209,14 @@ type CommandStep struct {
 	Agents                                                                                   *Agents                      `json:"agents"`
 	AllowDependencyFailure                                                                   *AllowDependencyFailureUnion `json:"allow_dependency_failure"`
 	// The glob path/s of artifacts to upload once this step has finished running                                         
-	ArtifactPaths                                                                            []string                     `json:"artifact_paths"`
-	Branches                                                                                 *Branches                    `json:"branches"`
+	ArtifactPaths                                                                            *AllowedTeams                `json:"artifact_paths"`
+	Branches                                                                                 *AllowedTeams                `json:"branches"`
 	Cache                                                                                    *Cache                       `json:"cache"`
 	CancelOnBuildFailing                                                                     *AllowDependencyFailureUnion `json:"cancel_on_build_failing"`
 	// The commands to run on the agent                                                                                   
-	Command                                                                                  *CommandUnion                `json:"command"`
+	Command                                                                                  *AllowedTeams                `json:"command"`
 	// The commands to run on the agent                                                                                   
-	Commands                                                                                 *CommandUnion                `json:"commands"`
+	Commands                                                                                 *AllowedTeams                `json:"commands"`
 	// The maximum number of jobs created from this step that are allowed to run at the same                              
 	// time. If you use this attribute, you must also define concurrency_group.                                           
 	Concurrency                                                                              *int64                       `json:"concurrency,omitempty"`
@@ -227,12 +231,12 @@ type CommandStep struct {
 	ID                                                                                       *string                      `json:"id,omitempty"`
 	Identifier                                                                               *string                      `json:"identifier,omitempty"`
 	If                                                                                       *string                      `json:"if,omitempty"`
+	Image                                                                                    *string                      `json:"image,omitempty"`
 	Key                                                                                      *string                      `json:"key,omitempty"`
 	Label                                                                                    *string                      `json:"label,omitempty"`
 	Matrix                                                                                   *MatrixUnion                 `json:"matrix"`
 	Name                                                                                     *string                      `json:"name,omitempty"`
-	// Array of notification options for this step                                                                        
-	Notify                                                                                   []NotifyElement              `json:"notify,omitempty"`
+	Notify                                                                                   []CommandNotify              `json:"notify,omitempty"`
 	// The number of parallel jobs that will be created based on this step                                                
 	Parallelism                                                                              *int64                       `json:"parallelism,omitempty"`
 	Plugins                                                                                  *Plugins                     `json:"plugins"`
@@ -268,22 +272,13 @@ type SoftFailElement struct {
 	ExitStatus                                                     *SoftFailExitStatus `json:"exit_status"`
 }
 
-type NotifyClass struct {
-	BasecampCampfire   *string                   `json:"basecamp_campfire,omitempty"`
-	If                 *string                   `json:"if,omitempty"`
-	Slack              *IndigoSlack              `json:"slack"`
-	GithubCommitStatus *FluffyGithubCommitStatus `json:"github_commit_status,omitempty"`
-	GithubCheck        map[string]interface{}    `json:"github_check,omitempty"`
-}
-
-type FluffyGithubCommitStatus struct {
-	// GitHub commit status name        
-	Context                     *string `json:"context,omitempty"`
-}
-
-type FluffySlack struct {
-	Channels []string `json:"channels,omitempty"`
-	Message  *string  `json:"message,omitempty"`
+// Array of notification options for this step
+type CommandNotify struct {
+	BasecampCampfire   *string                `json:"basecamp_campfire,omitempty"`
+	If                 *string                `json:"if,omitempty"`
+	Slack              *Slack                 `json:"slack"`
+	GithubCommitStatus *GithubCommitStatus    `json:"github_commit_status,omitempty"`
+	GithubCheck        map[string]interface{} `json:"github_check,omitempty"`
 }
 
 // The conditions for retrying this step.
@@ -328,7 +323,8 @@ type Signature struct {
 
 type InputStep struct {
 	AllowDependencyFailure        *AllowDependencyFailureUnion `json:"allow_dependency_failure"`
-	Branches                      *Branches                    `json:"branches"`
+	AllowedTeams                  *AllowedTeams                `json:"allowed_teams"`
+	Branches                      *AllowedTeams                `json:"branches"`
 	DependsOn                     *DependsOn                   `json:"depends_on"`
 	Fields                        []Field                      `json:"fields,omitempty"`
 	ID                            *string                      `json:"id,omitempty"`
@@ -343,35 +339,27 @@ type InputStep struct {
 	Type                          *InputType                   `json:"type,omitempty"`
 }
 
-type FluffyBuildNotify struct {
-	BasecampCampfire     *string                      `json:"basecamp_campfire,omitempty"`
-	If                   *string                      `json:"if,omitempty"`
-	Slack                *IndecentSlack               `json:"slack"`
-	GithubCommitStatus   *TentacledGithubCommitStatus `json:"github_commit_status,omitempty"`
-	GithubCheck          map[string]interface{}       `json:"github_check,omitempty"`
-	Email                *string                      `json:"email,omitempty"`
-	Webhook              *string                      `json:"webhook,omitempty"`
-	PagerdutyChangeEvent *string                      `json:"pagerduty_change_event,omitempty"`
-}
-
-type TentacledGithubCommitStatus struct {
-	// GitHub commit status name        
-	Context                     *string `json:"context,omitempty"`
-}
-
-type TentacledSlack struct {
-	Channels []string `json:"channels,omitempty"`
-	Message  *string  `json:"message,omitempty"`
+// Array of notification options for this step
+type DNotify struct {
+	BasecampCampfire     *string                `json:"basecamp_campfire,omitempty"`
+	If                   *string                `json:"if,omitempty"`
+	Slack                *Slack                 `json:"slack"`
+	GithubCommitStatus   *GithubCommitStatus    `json:"github_commit_status,omitempty"`
+	GithubCheck          map[string]interface{} `json:"github_check,omitempty"`
+	Email                *string                `json:"email,omitempty"`
+	Webhook              *string                `json:"webhook,omitempty"`
+	PagerdutyChangeEvent *string                `json:"pagerduty_change_event,omitempty"`
 }
 
 // Waits for previous steps to pass before continuing
 type PurpleStep struct {
 	AllowDependencyFailure                                                                   *AllowDependencyFailureUnion `json:"allow_dependency_failure"`
+	AllowedTeams                                                                             *AllowedTeams                `json:"allowed_teams"`
 	// The label of the block step                                                                                        
 	Block                                                                                    *Block                       `json:"block"`
 	// The state that the build is set to when the build is blocked by this block step                                    
 	BlockedState                                                                             *BlockedState                `json:"blocked_state,omitempty"`
-	Branches                                                                                 *Branches                    `json:"branches"`
+	Branches                                                                                 *AllowedTeams                `json:"branches"`
 	DependsOn                                                                                *DependsOn                   `json:"depends_on"`
 	Fields                                                                                   []Field                      `json:"fields,omitempty"`
 	ID                                                                                       *string                      `json:"id,omitempty"`
@@ -386,7 +374,7 @@ type PurpleStep struct {
 	Input                                                                                    *Input                       `json:"input"`
 	Agents                                                                                   *Agents                      `json:"agents"`
 	// The glob path/s of artifacts to upload once this step has finished running                                         
-	ArtifactPaths                                                                            []string                     `json:"artifact_paths"`
+	ArtifactPaths                                                                            *AllowedTeams                `json:"artifact_paths"`
 	Cache                                                                                    *Cache                       `json:"cache"`
 	CancelOnBuildFailing                                                                     *AllowDependencyFailureUnion `json:"cancel_on_build_failing"`
 	// The commands to run on the agent                                                                                   
@@ -403,9 +391,9 @@ type PurpleStep struct {
 	// this attribute, you must also define concurrency_group and concurrency.                                            
 	ConcurrencyMethod                                                                        *ConcurrencyMethod           `json:"concurrency_method,omitempty"`
 	Env                                                                                      map[string]interface{}       `json:"env,omitempty"`
+	Image                                                                                    *string                      `json:"image,omitempty"`
 	Matrix                                                                                   *MatrixUnion                 `json:"matrix"`
-	// Array of notification options for this step                                                                        
-	Notify                                                                                   []NotifyElement              `json:"notify,omitempty"`
+	Notify                                                                                   []CommandNotify              `json:"notify,omitempty"`
 	// The number of parallel jobs that will be created based on this step                                                
 	Parallelism                                                                              *int64                       `json:"parallelism,omitempty"`
 	Plugins                                                                                  *Plugins                     `json:"plugins"`
@@ -437,7 +425,7 @@ type TriggerStep struct {
 	AllowDependencyFailure                                                             *AllowDependencyFailureUnion `json:"allow_dependency_failure"`
 	// Whether to continue the build without waiting for the triggered step to complete                             
 	Async                                                                              *AllowDependencyFailureUnion `json:"async"`
-	Branches                                                                           *Branches                    `json:"branches"`
+	Branches                                                                           *AllowedTeams                `json:"branches"`
 	// Properties of the build that will be created when the step is triggered                                      
 	Build                                                                              *Build                       `json:"build,omitempty"`
 	DependsOn                                                                          *DependsOn                   `json:"depends_on"`
@@ -457,7 +445,7 @@ type TriggerStep struct {
 // Waits for previous steps to pass before continuing
 type WaitStep struct {
 	AllowDependencyFailure                                                 *AllowDependencyFailureUnion `json:"allow_dependency_failure"`
-	Branches                                                               *Branches                    `json:"branches"`
+	Branches                                                               *AllowedTeams                `json:"branches"`
 	// Continue to the next steps, even if the previous group of steps fail                             
 	ContinueOnFailure                                                      *AllowDependencyFailureUnion `json:"continue_on_failure"`
 	DependsOn                                                              *DependsOn                   `json:"depends_on"`
@@ -471,13 +459,6 @@ type WaitStep struct {
 	// Waits for previous steps to pass before continuing                                               
 	Wait                                                                   *string                      `json:"wait"`
 }
-
-type NotifyEnum string
-
-const (
-	GithubCheck        NotifyEnum = "github_check"
-	GithubCommitStatus NotifyEnum = "github_commit_status"
-)
 
 type AllowDependencyFailureEnum string
 
@@ -602,50 +583,26 @@ func (x *Agents) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, nil, nil, x.StringArray != nil, x.StringArray, false, nil, x.AnythingMap != nil, x.AnythingMap, false, nil, false)
 }
 
-// Array of notification options for this step
-type SchemaNotify struct {
-	Enum              *NotifyEnum
-	PurpleBuildNotify *PurpleBuildNotify
+type Slack struct {
+	NotifySlackObject *NotifySlackObject
+	String            *string
 }
 
-func (x *SchemaNotify) UnmarshalJSON(data []byte) error {
-	x.PurpleBuildNotify = nil
-	x.Enum = nil
-	var c PurpleBuildNotify
-	object, err := unmarshalUnion(data, nil, nil, nil, nil, false, nil, true, &c, false, nil, true, &x.Enum, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.PurpleBuildNotify = &c
-	}
-	return nil
-}
-
-func (x *SchemaNotify) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, nil, false, nil, x.PurpleBuildNotify != nil, x.PurpleBuildNotify, false, nil, x.Enum != nil, x.Enum, false)
-}
-
-type StickySlack struct {
-	PurpleSlack *PurpleSlack
-	String      *string
-}
-
-func (x *StickySlack) UnmarshalJSON(data []byte) error {
-	x.PurpleSlack = nil
-	var c PurpleSlack
+func (x *Slack) UnmarshalJSON(data []byte) error {
+	x.NotifySlackObject = nil
+	var c NotifySlackObject
 	object, err := unmarshalUnion(data, nil, nil, nil, &x.String, false, nil, true, &c, false, nil, false, nil, false)
 	if err != nil {
 		return err
 	}
 	if object {
-		x.PurpleSlack = &c
+		x.NotifySlackObject = &c
 	}
 	return nil
 }
 
-func (x *StickySlack) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, x.String, false, nil, x.PurpleSlack != nil, x.PurpleSlack, false, nil, false, nil, false)
+func (x *Slack) MarshalJSON() ([]byte, error) {
+	return marshalUnion(nil, nil, nil, x.String, false, nil, x.NotifySlackObject != nil, x.NotifySlackObject, false, nil, false, nil, false)
 }
 
 type SchemaStep struct {
@@ -691,6 +648,9 @@ func (x *AllowDependencyFailureUnion) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, x.Bool, nil, false, nil, false, nil, false, nil, x.Enum != nil, x.Enum, false)
 }
 
+// A list of teams that are permitted to unblock this step, whose values are a list of one
+// or more team slugs or IDs
+//
 // Which branches will include this step in their builds
 //
 // The value of the option(s) that will be pre-selected in the dropdown
@@ -698,12 +658,12 @@ func (x *AllowDependencyFailureUnion) MarshalJSON() ([]byte, error) {
 // The glob path/s of artifacts to upload once this step has finished running
 //
 // The commands to run on the agent
-type Branches struct {
+type AllowedTeams struct {
 	String      *string
 	StringArray []string
 }
 
-func (x *Branches) UnmarshalJSON(data []byte) error {
+func (x *AllowedTeams) UnmarshalJSON(data []byte) error {
 	x.StringArray = nil
 	object, err := unmarshalUnion(data, nil, nil, nil, &x.String, true, &x.StringArray, false, nil, false, nil, false, nil, false)
 	if err != nil {
@@ -714,7 +674,7 @@ func (x *Branches) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (x *Branches) MarshalJSON() ([]byte, error) {
+func (x *AllowedTeams) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, nil, x.String, x.StringArray != nil, x.StringArray, false, nil, false, nil, false, nil, false)
 }
 
@@ -989,51 +949,6 @@ func (x *Setup) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, nil, nil, x.UnionArray != nil, x.UnionArray, false, nil, x.UnionArrayMap != nil, x.UnionArrayMap, false, nil, false)
 }
 
-type NotifyElement struct {
-	Enum        *NotifyEnum
-	NotifyClass *NotifyClass
-}
-
-func (x *NotifyElement) UnmarshalJSON(data []byte) error {
-	x.NotifyClass = nil
-	x.Enum = nil
-	var c NotifyClass
-	object, err := unmarshalUnion(data, nil, nil, nil, nil, false, nil, true, &c, false, nil, true, &x.Enum, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.NotifyClass = &c
-	}
-	return nil
-}
-
-func (x *NotifyElement) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, nil, false, nil, x.NotifyClass != nil, x.NotifyClass, false, nil, x.Enum != nil, x.Enum, false)
-}
-
-type IndigoSlack struct {
-	FluffySlack *FluffySlack
-	String      *string
-}
-
-func (x *IndigoSlack) UnmarshalJSON(data []byte) error {
-	x.FluffySlack = nil
-	var c FluffySlack
-	object, err := unmarshalUnion(data, nil, nil, nil, &x.String, false, nil, true, &c, false, nil, false, nil, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.FluffySlack = &c
-	}
-	return nil
-}
-
-func (x *IndigoSlack) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, x.String, false, nil, x.FluffySlack != nil, x.FluffySlack, false, nil, false, nil, false)
-}
-
 type Plugins struct {
 	AnythingMap map[string]interface{}
 	UnionArray  []Plugin
@@ -1172,51 +1087,6 @@ func (x *Input) UnmarshalJSON(data []byte) error {
 
 func (x *Input) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, nil, x.String, false, nil, x.InputStep != nil, x.InputStep, false, nil, false, nil, false)
-}
-
-type BlockStepNotify struct {
-	Enum              *NotifyEnum
-	FluffyBuildNotify *FluffyBuildNotify
-}
-
-func (x *BlockStepNotify) UnmarshalJSON(data []byte) error {
-	x.FluffyBuildNotify = nil
-	x.Enum = nil
-	var c FluffyBuildNotify
-	object, err := unmarshalUnion(data, nil, nil, nil, nil, false, nil, true, &c, false, nil, true, &x.Enum, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.FluffyBuildNotify = &c
-	}
-	return nil
-}
-
-func (x *BlockStepNotify) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, nil, false, nil, x.FluffyBuildNotify != nil, x.FluffyBuildNotify, false, nil, x.Enum != nil, x.Enum, false)
-}
-
-type IndecentSlack struct {
-	String         *string
-	TentacledSlack *TentacledSlack
-}
-
-func (x *IndecentSlack) UnmarshalJSON(data []byte) error {
-	x.TentacledSlack = nil
-	var c TentacledSlack
-	object, err := unmarshalUnion(data, nil, nil, nil, &x.String, false, nil, true, &c, false, nil, false, nil, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.TentacledSlack = &c
-	}
-	return nil
-}
-
-func (x *IndecentSlack) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, x.String, false, nil, x.TentacledSlack != nil, x.TentacledSlack, false, nil, false, nil, false)
 }
 
 type BlockStepStep struct {
@@ -1366,7 +1236,6 @@ func unmarshalUnion(data []byte, pi **int64, pf **float64, pb **bool, ps **strin
 			return false, errors.New("Cannot handle delimiter")
 	}
 	return false, errors.New("Cannot unmarshal union")
-
 }
 
 func marshalUnion(pi *int64, pf *float64, pb *bool, ps *string, haveArray bool, pa interface{}, haveObject bool, pc interface{}, haveMap bool, pm interface{}, haveEnum bool, pe interface{}, nullable bool) ([]byte, error) {
