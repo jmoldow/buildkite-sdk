@@ -20,7 +20,6 @@ module Types
   Bool                       = Strict::Bool
   Hash                       = Strict::Hash
   String                     = Strict::String
-  NotifySimple               = Strict::String.enum("github_check", "github_commit_status")
   AllowDependencyFailureEnum = Strict::String.enum("false", "true")
   BlockType                  = Strict::String.enum("block")
   BlockedState               = Strict::String.enum("failed", "passed", "running")
@@ -160,9 +159,10 @@ class Slack < Dry::Struct
   end
 end
 
-class Notify1 < Dry::Struct
+# Array of notification options for this step
+class BuildNotify < Dry::Struct
   attribute :email,                  Types::String.optional
-  attribute :notify_if,              Types::String.optional
+  attribute :build_notify_if,        Types::String.optional
   attribute :basecamp_campfire,      Types::String.optional
   attribute :slack,                  Types.Instance(Slack).optional
   attribute :webhook,                Types::String.optional
@@ -174,7 +174,7 @@ class Notify1 < Dry::Struct
     d = Types::Hash[d]
     new(
       email:                  d["email"],
-      notify_if:              d["if"],
+      build_notify_if:        d["if"],
       basecamp_campfire:      d["basecamp_campfire"],
       slack:                  d["slack"] ? Slack.from_dynamic!(d["slack"]) : nil,
       webhook:                d["webhook"],
@@ -191,7 +191,7 @@ class Notify1 < Dry::Struct
   def to_dynamic
     {
       "email"                  => email,
-      "if"                     => notify_if,
+      "if"                     => build_notify_if,
       "basecamp_campfire"      => basecamp_campfire,
       "slack"                  => slack&.to_dynamic,
       "webhook"                => webhook,
@@ -199,47 +199,6 @@ class Notify1 < Dry::Struct
       "github_commit_status"   => github_commit_status&.to_dynamic,
       "github_check"           => github_check,
     }
-  end
-
-  def to_json(options = nil)
-    JSON.generate(to_dynamic, options)
-  end
-end
-
-module NotifySimple
-  GithubCheck        = "github_check"
-  GithubCommitStatus = "github_commit_status"
-end
-
-# Array of notification options for this step
-class SchemaNotify < Dry::Struct
-  attribute :enum,    Types::NotifySimple.optional
-  attribute :notify1, Notify1.optional
-
-  def self.from_dynamic!(d)
-    if schema[:enum].right.valid? d
-      return new(enum: d, notify1: nil)
-    end
-    begin
-      value = Notify1.from_dynamic!(d)
-      if schema[:notify1].right.valid? value
-        return new(notify1: value, enum: nil)
-      end
-    rescue
-    end
-    raise "Invalid union"
-  end
-
-  def self.from_json!(json)
-    from_dynamic!(JSON.parse(json))
-  end
-
-  def to_dynamic
-    if enum != nil
-      enum
-    elsif notify1 != nil
-      notify1.to_dynamic
-    end
   end
 
   def to_json(options = nil)
@@ -1413,9 +1372,10 @@ class MatrixUnion < Dry::Struct
   end
 end
 
-class Notify2 < Dry::Struct
+# Array of notification options for this step
+class CommandNotify < Dry::Struct
   attribute :basecamp_campfire,    Types::String.optional
-  attribute :notify_if,            Types::String.optional
+  attribute :command_notify_if,    Types::String.optional
   attribute :slack,                Types.Instance(Slack).optional
   attribute :github_commit_status, GithubCommitStatus.optional
   attribute :github_check,         Types::Hash.meta(of: Types::Any).optional
@@ -1424,7 +1384,7 @@ class Notify2 < Dry::Struct
     d = Types::Hash[d]
     new(
       basecamp_campfire:    d["basecamp_campfire"],
-      notify_if:            d["if"],
+      command_notify_if:    d["if"],
       slack:                d["slack"] ? Slack.from_dynamic!(d["slack"]) : nil,
       github_commit_status: d["github_commit_status"] ? GithubCommitStatus.from_dynamic!(d["github_commit_status"]) : nil,
       github_check:         Types::Hash.optional[d["github_check"]]&.map { |k, v| [k, Types::Any[v]] }&.to_h,
@@ -1438,46 +1398,11 @@ class Notify2 < Dry::Struct
   def to_dynamic
     {
       "basecamp_campfire"    => basecamp_campfire,
-      "if"                   => notify_if,
+      "if"                   => command_notify_if,
       "slack"                => slack&.to_dynamic,
       "github_commit_status" => github_commit_status&.to_dynamic,
       "github_check"         => github_check,
     }
-  end
-
-  def to_json(options = nil)
-    JSON.generate(to_dynamic, options)
-  end
-end
-
-class Notify < Dry::Struct
-  attribute :enum,    Types::NotifySimple.optional
-  attribute :notify2, Notify2.optional
-
-  def self.from_dynamic!(d)
-    if schema[:enum].right.valid? d
-      return new(enum: d, notify2: nil)
-    end
-    begin
-      value = Notify2.from_dynamic!(d)
-      if schema[:notify2].right.valid? value
-        return new(notify2: value, enum: nil)
-      end
-    rescue
-    end
-    raise "Invalid union"
-  end
-
-  def self.from_json!(json)
-    from_dynamic!(JSON.parse(json))
-  end
-
-  def to_dynamic
-    if enum != nil
-      enum
-    elsif notify2 != nil
-      notify2.to_dynamic
-    end
   end
 
   def to_json(options = nil)
@@ -1638,9 +1563,7 @@ class CommandStep < Dry::Struct
   attribute :label,             Types::String.optional
   attribute :matrix,            Types.Instance(MatrixUnion).optional
   attribute :command_step_name, Types::String.optional
-
-  # Array of notification options for this step
-  attribute :notify, Types.Array(Types.Instance(Notify)).optional
+  attribute :notify,            Types.Array(CommandNotify).optional
 
   # The number of parallel jobs that will be created based on this step
   attribute :parallelism, Types::Integer.optional
@@ -1689,7 +1612,7 @@ class CommandStep < Dry::Struct
       label:                    d["label"],
       matrix:                   d["matrix"] ? MatrixUnion.from_dynamic!(d["matrix"]) : nil,
       command_step_name:        d["name"],
-      notify:                   d["notify"]&.map { |x| Notify.from_dynamic!(x) },
+      notify:                   d["notify"]&.map { |x| CommandNotify.from_dynamic!(x) },
       parallelism:              d["parallelism"],
       plugins:                  d["plugins"] ? Plugins.from_dynamic!(d["plugins"]) : nil,
       priority:                 d["priority"],
@@ -1895,9 +1818,10 @@ class Input < Dry::Struct
   end
 end
 
-class Notify3 < Dry::Struct
+# Array of notification options for this step
+class DNotify < Dry::Struct
   attribute :basecamp_campfire,      Types::String.optional
-  attribute :notify_if,              Types::String.optional
+  attribute :d_notify_if,            Types::String.optional
   attribute :slack,                  Types.Instance(Slack).optional
   attribute :github_commit_status,   GithubCommitStatus.optional
   attribute :github_check,           Types::Hash.meta(of: Types::Any).optional
@@ -1909,7 +1833,7 @@ class Notify3 < Dry::Struct
     d = Types::Hash[d]
     new(
       basecamp_campfire:      d["basecamp_campfire"],
-      notify_if:              d["if"],
+      d_notify_if:            d["if"],
       slack:                  d["slack"] ? Slack.from_dynamic!(d["slack"]) : nil,
       github_commit_status:   d["github_commit_status"] ? GithubCommitStatus.from_dynamic!(d["github_commit_status"]) : nil,
       github_check:           Types::Hash.optional[d["github_check"]]&.map { |k, v| [k, Types::Any[v]] }&.to_h,
@@ -1926,7 +1850,7 @@ class Notify3 < Dry::Struct
   def to_dynamic
     {
       "basecamp_campfire"      => basecamp_campfire,
-      "if"                     => notify_if,
+      "if"                     => d_notify_if,
       "slack"                  => slack&.to_dynamic,
       "github_commit_status"   => github_commit_status&.to_dynamic,
       "github_check"           => github_check,
@@ -1934,41 +1858,6 @@ class Notify3 < Dry::Struct
       "webhook"                => webhook,
       "pagerduty_change_event" => pagerduty_change_event,
     }
-  end
-
-  def to_json(options = nil)
-    JSON.generate(to_dynamic, options)
-  end
-end
-
-class BlockStepNotify < Dry::Struct
-  attribute :enum,    Types::NotifySimple.optional
-  attribute :notify3, Notify3.optional
-
-  def self.from_dynamic!(d)
-    if schema[:enum].right.valid? d
-      return new(enum: d, notify3: nil)
-    end
-    begin
-      value = Notify3.from_dynamic!(d)
-      if schema[:notify3].right.valid? value
-        return new(notify3: value, enum: nil)
-      end
-    rescue
-    end
-    raise "Invalid union"
-  end
-
-  def self.from_json!(json)
-    from_dynamic!(JSON.parse(json))
-  end
-
-  def to_dynamic
-    if enum != nil
-      enum
-    elsif notify3 != nil
-      notify3.to_dynamic
-    end
   end
 
   def to_json(options = nil)
@@ -2271,9 +2160,7 @@ class Step1 < Dry::Struct
   attribute :if_changed, Types::String.optional
   attribute :image,      Types::String.optional
   attribute :matrix,     Types.Instance(MatrixUnion).optional
-
-  # Array of notification options for this step
-  attribute :notify, Types.Array(Types.Instance(Notify)).optional
+  attribute :notify,     Types.Array(CommandNotify).optional
 
   # The number of parallel jobs that will be created based on this step
   attribute :parallelism, Types::Integer.optional
@@ -2346,7 +2233,7 @@ class Step1 < Dry::Struct
       if_changed:               d["if_changed"],
       image:                    d["image"],
       matrix:                   d["matrix"] ? MatrixUnion.from_dynamic!(d["matrix"]) : nil,
-      notify:                   d["notify"]&.map { |x| Notify.from_dynamic!(x) },
+      notify:                   d["notify"]&.map { |x| CommandNotify.from_dynamic!(x) },
       parallelism:              d["parallelism"],
       plugins:                  d["plugins"] ? Plugins.from_dynamic!(d["plugins"]) : nil,
       priority:                 d["priority"],
@@ -2525,9 +2412,7 @@ class GroupStepClass < Dry::Struct
   attribute :if_changed, Types::String.optional
   attribute :image,      Types::String.optional
   attribute :matrix,     Types.Instance(MatrixUnion).optional
-
-  # Array of notification options for this step
-  attribute :notify, Types.Array(Types.Instance(BlockStepNotify)).optional
+  attribute :notify,     Types.Array(DNotify).optional
 
   # The number of parallel jobs that will be created based on this step
   attribute :parallelism, Types::Integer.optional
@@ -2606,7 +2491,7 @@ class GroupStepClass < Dry::Struct
       if_changed:               d["if_changed"],
       image:                    d["image"],
       matrix:                   d["matrix"] ? MatrixUnion.from_dynamic!(d["matrix"]) : nil,
-      notify:                   d["notify"]&.map { |x| BlockStepNotify.from_dynamic!(x) },
+      notify:                   d["notify"]&.map { |x| DNotify.from_dynamic!(x) },
       parallelism:              d["parallelism"],
       plugins:                  d["plugins"] ? Plugins.from_dynamic!(d["plugins"]) : nil,
       priority:                 d["priority"],
@@ -2727,7 +2612,7 @@ class Schema < Dry::Struct
   attribute :agents, Types.Instance(Agents).optional
   attribute :env,    Types::Hash.meta(of: Types::Any).optional
   attribute :image,  Types::String.optional
-  attribute :notify, Types.Array(Types.Instance(SchemaNotify)).optional
+  attribute :notify, Types.Array(BuildNotify).optional
 
   # A list of steps
   attribute :steps, Types.Array(Types.Instance(SchemaStep))
@@ -2738,7 +2623,7 @@ class Schema < Dry::Struct
       agents: d["agents"] ? Agents.from_dynamic!(d["agents"]) : nil,
       env:    Types::Hash.optional[d["env"]]&.map { |k, v| [k, Types::Any[v]] }&.to_h,
       image:  d["image"],
-      notify: d["notify"]&.map { |x| SchemaNotify.from_dynamic!(x) },
+      notify: d["notify"]&.map { |x| BuildNotify.from_dynamic!(x) },
       steps:  d.fetch("steps").map { |x| SchemaStep.from_dynamic!(x) },
     )
   end

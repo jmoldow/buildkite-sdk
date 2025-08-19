@@ -16,7 +16,7 @@ async function genTypes() {
     const inputData = new InputData();
 
     const result = await fetch(
-        "https://raw.githubusercontent.com/buildkite/pipeline-schema/refs/heads/main/schema.json"
+        "https://raw.githubusercontent.com/jmoldow/buildkite-pipeline-schema/00bf9190d46287f0fbed9ad241433ebd0880450b/schema.json"
     );
 
     const schema = await result.json();

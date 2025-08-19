@@ -99,9 +99,11 @@ class NotifySlackObject:
         return result
 
 
-class PurpleNotify:
+class BuildNotify:
+    """Array of notification options for this step"""
+
     email: Optional[str]
-    notify_if: Optional[str]
+    build_notify_if: Optional[str]
     basecamp_campfire: Optional[str]
     slack: Optional[Union[NotifySlackObject, str]]
     webhook: Optional[str]
@@ -109,9 +111,9 @@ class PurpleNotify:
     github_commit_status: Optional[GithubCommitStatus]
     github_check: Optional[Dict[str, Any]]
 
-    def __init__(self, email: Optional[str], notify_if: Optional[str], basecamp_campfire: Optional[str], slack: Optional[Union[NotifySlackObject, str]], webhook: Optional[str], pagerduty_change_event: Optional[str], github_commit_status: Optional[GithubCommitStatus], github_check: Optional[Dict[str, Any]]) -> None:
+    def __init__(self, email: Optional[str], build_notify_if: Optional[str], basecamp_campfire: Optional[str], slack: Optional[Union[NotifySlackObject, str]], webhook: Optional[str], pagerduty_change_event: Optional[str], github_commit_status: Optional[GithubCommitStatus], github_check: Optional[Dict[str, Any]]) -> None:
         self.email = email
-        self.notify_if = notify_if
+        self.build_notify_if = build_notify_if
         self.basecamp_campfire = basecamp_campfire
         self.slack = slack
         self.webhook = webhook
@@ -120,24 +122,24 @@ class PurpleNotify:
         self.github_check = github_check
 
     @staticmethod
-    def from_dict(obj: Any) -> 'PurpleNotify':
+    def from_dict(obj: Any) -> 'BuildNotify':
         assert isinstance(obj, dict)
         email = from_union([from_str, from_none], obj.get("email"))
-        notify_if = from_union([from_str, from_none], obj.get("if"))
+        build_notify_if = from_union([from_str, from_none], obj.get("if"))
         basecamp_campfire = from_union([from_str, from_none], obj.get("basecamp_campfire"))
         slack = from_union([NotifySlackObject.from_dict, from_str, from_none], obj.get("slack"))
         webhook = from_union([from_str, from_none], obj.get("webhook"))
         pagerduty_change_event = from_union([from_str, from_none], obj.get("pagerduty_change_event"))
         github_commit_status = from_union([GithubCommitStatus.from_dict, from_none], obj.get("github_commit_status"))
         github_check = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("github_check"))
-        return PurpleNotify(email, notify_if, basecamp_campfire, slack, webhook, pagerduty_change_event, github_commit_status, github_check)
+        return BuildNotify(email, build_notify_if, basecamp_campfire, slack, webhook, pagerduty_change_event, github_commit_status, github_check)
 
     def to_dict(self) -> dict:
         result: dict = {}
         if self.email is not None:
             result["email"] = from_union([from_str, from_none], self.email)
-        if self.notify_if is not None:
-            result["if"] = from_union([from_str, from_none], self.notify_if)
+        if self.build_notify_if is not None:
+            result["if"] = from_union([from_str, from_none], self.build_notify_if)
         if self.basecamp_campfire is not None:
             result["basecamp_campfire"] = from_union([from_str, from_none], self.basecamp_campfire)
         if self.slack is not None:
@@ -151,11 +153,6 @@ class PurpleNotify:
         if self.github_check is not None:
             result["github_check"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.github_check)
         return result
-
-
-class NotifySimple(Enum):
-    GITHUB_CHECK = "github_check"
-    GITHUB_COMMIT_STATUS = "github_commit_status"
 
 
 class AllowDependencyFailureEnum(Enum):
@@ -574,36 +571,38 @@ class MatrixClass:
         return result
 
 
-class FluffyNotify:
+class CommandNotify:
+    """Array of notification options for this step"""
+
     basecamp_campfire: Optional[str]
-    notify_if: Optional[str]
+    command_notify_if: Optional[str]
     slack: Optional[Union[NotifySlackObject, str]]
     github_commit_status: Optional[GithubCommitStatus]
     github_check: Optional[Dict[str, Any]]
 
-    def __init__(self, basecamp_campfire: Optional[str], notify_if: Optional[str], slack: Optional[Union[NotifySlackObject, str]], github_commit_status: Optional[GithubCommitStatus], github_check: Optional[Dict[str, Any]]) -> None:
+    def __init__(self, basecamp_campfire: Optional[str], command_notify_if: Optional[str], slack: Optional[Union[NotifySlackObject, str]], github_commit_status: Optional[GithubCommitStatus], github_check: Optional[Dict[str, Any]]) -> None:
         self.basecamp_campfire = basecamp_campfire
-        self.notify_if = notify_if
+        self.command_notify_if = command_notify_if
         self.slack = slack
         self.github_commit_status = github_commit_status
         self.github_check = github_check
 
     @staticmethod
-    def from_dict(obj: Any) -> 'FluffyNotify':
+    def from_dict(obj: Any) -> 'CommandNotify':
         assert isinstance(obj, dict)
         basecamp_campfire = from_union([from_str, from_none], obj.get("basecamp_campfire"))
-        notify_if = from_union([from_str, from_none], obj.get("if"))
+        command_notify_if = from_union([from_str, from_none], obj.get("if"))
         slack = from_union([NotifySlackObject.from_dict, from_str, from_none], obj.get("slack"))
         github_commit_status = from_union([GithubCommitStatus.from_dict, from_none], obj.get("github_commit_status"))
         github_check = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("github_check"))
-        return FluffyNotify(basecamp_campfire, notify_if, slack, github_commit_status, github_check)
+        return CommandNotify(basecamp_campfire, command_notify_if, slack, github_commit_status, github_check)
 
     def to_dict(self) -> dict:
         result: dict = {}
         if self.basecamp_campfire is not None:
             result["basecamp_campfire"] = from_union([from_str, from_none], self.basecamp_campfire)
-        if self.notify_if is not None:
-            result["if"] = from_union([from_str, from_none], self.notify_if)
+        if self.command_notify_if is not None:
+            result["if"] = from_union([from_str, from_none], self.command_notify_if)
         if self.slack is not None:
             result["slack"] = from_union([lambda x: to_class(NotifySlackObject, x), from_str, from_none], self.slack)
         if self.github_commit_status is not None:
@@ -812,9 +811,7 @@ class CommandStep:
     label: Optional[str]
     matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]]
     name: Optional[str]
-    notify: Optional[List[Union[FluffyNotify, NotifySimple]]]
-    """Array of notification options for this step"""
-
+    notify: Optional[List[CommandNotify]]
     parallelism: Optional[int]
     """The number of parallel jobs that will be created based on this step"""
 
@@ -835,7 +832,7 @@ class CommandStep:
 
     type: Optional[CommandType]
 
-    def __init__(self, agents: Optional[Union[Dict[str, Any], List[str]]], allow_dependency_failure: Optional[Union[bool, AllowDependencyFailureEnum]], artifact_paths: Optional[Union[List[str], str]], branches: Optional[Union[List[str], str]], cache: Optional[Union[List[str], CacheClass, str]], cancel_on_build_failing: Optional[Union[bool, AllowDependencyFailureEnum]], command: Optional[Union[List[str], str]], commands: Optional[Union[List[str], str]], concurrency: Optional[int], concurrency_group: Optional[str], concurrency_method: Optional[ConcurrencyMethod], depends_on: Optional[Union[List[Union[DependsOnClass, str]], str]], env: Optional[Dict[str, Any]], id: Optional[str], identifier: Optional[str], command_step_if: Optional[str], if_changed: Optional[str], image: Optional[str], key: Optional[str], label: Optional[str], matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]], name: Optional[str], notify: Optional[List[Union[FluffyNotify, NotifySimple]]], parallelism: Optional[int], plugins: Optional[Union[List[Union[Dict[str, Any], str]], Dict[str, Any]]], priority: Optional[int], retry: Optional[Retry], signature: Optional[Signature], skip: Optional[Union[bool, str]], soft_fail: Optional[Union[bool, List[SoftFailElement], AllowDependencyFailureEnum]], timeout_in_minutes: Optional[int], type: Optional[CommandType]) -> None:
+    def __init__(self, agents: Optional[Union[Dict[str, Any], List[str]]], allow_dependency_failure: Optional[Union[bool, AllowDependencyFailureEnum]], artifact_paths: Optional[Union[List[str], str]], branches: Optional[Union[List[str], str]], cache: Optional[Union[List[str], CacheClass, str]], cancel_on_build_failing: Optional[Union[bool, AllowDependencyFailureEnum]], command: Optional[Union[List[str], str]], commands: Optional[Union[List[str], str]], concurrency: Optional[int], concurrency_group: Optional[str], concurrency_method: Optional[ConcurrencyMethod], depends_on: Optional[Union[List[Union[DependsOnClass, str]], str]], env: Optional[Dict[str, Any]], id: Optional[str], identifier: Optional[str], command_step_if: Optional[str], if_changed: Optional[str], image: Optional[str], key: Optional[str], label: Optional[str], matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]], name: Optional[str], notify: Optional[List[CommandNotify]], parallelism: Optional[int], plugins: Optional[Union[List[Union[Dict[str, Any], str]], Dict[str, Any]]], priority: Optional[int], retry: Optional[Retry], signature: Optional[Signature], skip: Optional[Union[bool, str]], soft_fail: Optional[Union[bool, List[SoftFailElement], AllowDependencyFailureEnum]], timeout_in_minutes: Optional[int], type: Optional[CommandType]) -> None:
         self.agents = agents
         self.allow_dependency_failure = allow_dependency_failure
         self.artifact_paths = artifact_paths
@@ -894,7 +891,7 @@ class CommandStep:
         label = from_union([from_str, from_none], obj.get("label"))
         matrix = from_union([lambda x: from_list(lambda x: from_union([from_int, from_bool, from_str], x), x), MatrixClass.from_dict, from_none], obj.get("matrix"))
         name = from_union([from_str, from_none], obj.get("name"))
-        notify = from_union([lambda x: from_list(lambda x: from_union([FluffyNotify.from_dict, NotifySimple], x), x), from_none], obj.get("notify"))
+        notify = from_union([lambda x: from_list(CommandNotify.from_dict, x), from_none], obj.get("notify"))
         parallelism = from_union([from_int, from_none], obj.get("parallelism"))
         plugins = from_union([lambda x: from_list(lambda x: from_union([lambda x: from_dict(lambda x: x, x), from_str], x), x), lambda x: from_dict(lambda x: x, x), from_none], obj.get("plugins"))
         priority = from_union([from_int, from_none], obj.get("priority"))
@@ -953,7 +950,7 @@ class CommandStep:
         if self.name is not None:
             result["name"] = from_union([from_str, from_none], self.name)
         if self.notify is not None:
-            result["notify"] = from_union([lambda x: from_list(lambda x: from_union([lambda x: to_class(FluffyNotify, x), lambda x: to_enum(NotifySimple, x)], x), x), from_none], self.notify)
+            result["notify"] = from_union([lambda x: from_list(lambda x: to_class(CommandNotify, x), x), from_none], self.notify)
         if self.parallelism is not None:
             result["parallelism"] = from_union([from_int, from_none], self.parallelism)
         if self.plugins is not None:
@@ -1065,9 +1062,11 @@ class InputStep:
         return result
 
 
-class TentacledNotify:
+class DNotify:
+    """Array of notification options for this step"""
+
     basecamp_campfire: Optional[str]
-    notify_if: Optional[str]
+    d_notify_if: Optional[str]
     slack: Optional[Union[NotifySlackObject, str]]
     github_commit_status: Optional[GithubCommitStatus]
     github_check: Optional[Dict[str, Any]]
@@ -1075,9 +1074,9 @@ class TentacledNotify:
     webhook: Optional[str]
     pagerduty_change_event: Optional[str]
 
-    def __init__(self, basecamp_campfire: Optional[str], notify_if: Optional[str], slack: Optional[Union[NotifySlackObject, str]], github_commit_status: Optional[GithubCommitStatus], github_check: Optional[Dict[str, Any]], email: Optional[str], webhook: Optional[str], pagerduty_change_event: Optional[str]) -> None:
+    def __init__(self, basecamp_campfire: Optional[str], d_notify_if: Optional[str], slack: Optional[Union[NotifySlackObject, str]], github_commit_status: Optional[GithubCommitStatus], github_check: Optional[Dict[str, Any]], email: Optional[str], webhook: Optional[str], pagerduty_change_event: Optional[str]) -> None:
         self.basecamp_campfire = basecamp_campfire
-        self.notify_if = notify_if
+        self.d_notify_if = d_notify_if
         self.slack = slack
         self.github_commit_status = github_commit_status
         self.github_check = github_check
@@ -1086,24 +1085,24 @@ class TentacledNotify:
         self.pagerduty_change_event = pagerduty_change_event
 
     @staticmethod
-    def from_dict(obj: Any) -> 'TentacledNotify':
+    def from_dict(obj: Any) -> 'DNotify':
         assert isinstance(obj, dict)
         basecamp_campfire = from_union([from_str, from_none], obj.get("basecamp_campfire"))
-        notify_if = from_union([from_str, from_none], obj.get("if"))
+        d_notify_if = from_union([from_str, from_none], obj.get("if"))
         slack = from_union([NotifySlackObject.from_dict, from_str, from_none], obj.get("slack"))
         github_commit_status = from_union([GithubCommitStatus.from_dict, from_none], obj.get("github_commit_status"))
         github_check = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("github_check"))
         email = from_union([from_str, from_none], obj.get("email"))
         webhook = from_union([from_str, from_none], obj.get("webhook"))
         pagerduty_change_event = from_union([from_str, from_none], obj.get("pagerduty_change_event"))
-        return TentacledNotify(basecamp_campfire, notify_if, slack, github_commit_status, github_check, email, webhook, pagerduty_change_event)
+        return DNotify(basecamp_campfire, d_notify_if, slack, github_commit_status, github_check, email, webhook, pagerduty_change_event)
 
     def to_dict(self) -> dict:
         result: dict = {}
         if self.basecamp_campfire is not None:
             result["basecamp_campfire"] = from_union([from_str, from_none], self.basecamp_campfire)
-        if self.notify_if is not None:
-            result["if"] = from_union([from_str, from_none], self.notify_if)
+        if self.d_notify_if is not None:
+            result["if"] = from_union([from_str, from_none], self.d_notify_if)
         if self.slack is not None:
             result["slack"] = from_union([lambda x: to_class(NotifySlackObject, x), from_str, from_none], self.slack)
         if self.github_commit_status is not None:
@@ -1370,9 +1369,7 @@ class PurpleStep:
     if_changed: Optional[str]
     image: Optional[str]
     matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]]
-    notify: Optional[List[Union[FluffyNotify, NotifySimple]]]
-    """Array of notification options for this step"""
-
+    notify: Optional[List[CommandNotify]]
     parallelism: Optional[int]
     """The number of parallel jobs that will be created based on this step"""
 
@@ -1408,7 +1405,7 @@ class PurpleStep:
     trigger: Optional[Union[str, TriggerStep]]
     """The slug of the pipeline to create a build"""
 
-    def __init__(self, allow_dependency_failure: Optional[Union[bool, AllowDependencyFailureEnum]], allowed_teams: Optional[Union[List[str], str]], block: Optional[Union[str, BlockStep]], blocked_state: Optional[BlockedState], branches: Optional[Union[List[str], str]], depends_on: Optional[Union[List[Union[DependsOnClass, str]], str]], fields: Optional[List[Field]], id: Optional[str], identifier: Optional[str], step_if: Optional[str], key: Optional[str], label: Optional[str], name: Optional[str], prompt: Optional[str], type: Optional[BlockStepType], input: Optional[Union[str, InputStep]], agents: Optional[Union[Dict[str, Any], List[str]]], artifact_paths: Optional[Union[List[str], str]], cache: Optional[Union[List[str], CacheClass, str]], cancel_on_build_failing: Optional[Union[bool, AllowDependencyFailureEnum]], command: Optional[Union[List[str], CommandStep, str]], commands: Optional[Union[List[str], CommandStep, str]], concurrency: Optional[int], concurrency_group: Optional[str], concurrency_method: Optional[ConcurrencyMethod], env: Optional[Dict[str, Any]], if_changed: Optional[str], image: Optional[str], matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]], notify: Optional[List[Union[FluffyNotify, NotifySimple]]], parallelism: Optional[int], plugins: Optional[Union[List[Union[Dict[str, Any], str]], Dict[str, Any]]], priority: Optional[int], retry: Optional[Retry], signature: Optional[Signature], skip: Optional[Union[bool, str]], soft_fail: Optional[Union[bool, List[SoftFailElement], AllowDependencyFailureEnum]], timeout_in_minutes: Optional[int], script: Optional[CommandStep], continue_on_failure: Optional[Union[bool, AllowDependencyFailureEnum]], wait: Optional[Union[WaitStep, str]], waiter: Optional[WaitStep], step_async: Optional[Union[bool, AllowDependencyFailureEnum]], build: Optional[Build], trigger: Optional[Union[str, TriggerStep]]) -> None:
+    def __init__(self, allow_dependency_failure: Optional[Union[bool, AllowDependencyFailureEnum]], allowed_teams: Optional[Union[List[str], str]], block: Optional[Union[str, BlockStep]], blocked_state: Optional[BlockedState], branches: Optional[Union[List[str], str]], depends_on: Optional[Union[List[Union[DependsOnClass, str]], str]], fields: Optional[List[Field]], id: Optional[str], identifier: Optional[str], step_if: Optional[str], key: Optional[str], label: Optional[str], name: Optional[str], prompt: Optional[str], type: Optional[BlockStepType], input: Optional[Union[str, InputStep]], agents: Optional[Union[Dict[str, Any], List[str]]], artifact_paths: Optional[Union[List[str], str]], cache: Optional[Union[List[str], CacheClass, str]], cancel_on_build_failing: Optional[Union[bool, AllowDependencyFailureEnum]], command: Optional[Union[List[str], CommandStep, str]], commands: Optional[Union[List[str], CommandStep, str]], concurrency: Optional[int], concurrency_group: Optional[str], concurrency_method: Optional[ConcurrencyMethod], env: Optional[Dict[str, Any]], if_changed: Optional[str], image: Optional[str], matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]], notify: Optional[List[CommandNotify]], parallelism: Optional[int], plugins: Optional[Union[List[Union[Dict[str, Any], str]], Dict[str, Any]]], priority: Optional[int], retry: Optional[Retry], signature: Optional[Signature], skip: Optional[Union[bool, str]], soft_fail: Optional[Union[bool, List[SoftFailElement], AllowDependencyFailureEnum]], timeout_in_minutes: Optional[int], script: Optional[CommandStep], continue_on_failure: Optional[Union[bool, AllowDependencyFailureEnum]], wait: Optional[Union[WaitStep, str]], waiter: Optional[WaitStep], step_async: Optional[Union[bool, AllowDependencyFailureEnum]], build: Optional[Build], trigger: Optional[Union[str, TriggerStep]]) -> None:
         self.allow_dependency_failure = allow_dependency_failure
         self.allowed_teams = allowed_teams
         self.block = block
@@ -1487,7 +1484,7 @@ class PurpleStep:
         if_changed = from_union([from_str, from_none], obj.get("if_changed"))
         image = from_union([from_str, from_none], obj.get("image"))
         matrix = from_union([lambda x: from_list(lambda x: from_union([from_int, from_bool, from_str], x), x), MatrixClass.from_dict, from_none], obj.get("matrix"))
-        notify = from_union([lambda x: from_list(lambda x: from_union([FluffyNotify.from_dict, NotifySimple], x), x), from_none], obj.get("notify"))
+        notify = from_union([lambda x: from_list(CommandNotify.from_dict, x), from_none], obj.get("notify"))
         parallelism = from_union([from_int, from_none], obj.get("parallelism"))
         plugins = from_union([lambda x: from_list(lambda x: from_union([lambda x: from_dict(lambda x: x, x), from_str], x), x), lambda x: from_dict(lambda x: x, x), from_none], obj.get("plugins"))
         priority = from_union([from_int, from_none], obj.get("priority"))
@@ -1566,7 +1563,7 @@ class PurpleStep:
         if self.matrix is not None:
             result["matrix"] = from_union([lambda x: from_list(lambda x: from_union([from_int, from_bool, from_str], x), x), lambda x: to_class(MatrixClass, x), from_none], self.matrix)
         if self.notify is not None:
-            result["notify"] = from_union([lambda x: from_list(lambda x: from_union([lambda x: to_class(FluffyNotify, x), lambda x: to_enum(NotifySimple, x)], x), x), from_none], self.notify)
+            result["notify"] = from_union([lambda x: from_list(lambda x: to_class(CommandNotify, x), x), from_none], self.notify)
         if self.parallelism is not None:
             result["parallelism"] = from_union([from_int, from_none], self.parallelism)
         if self.plugins is not None:
@@ -1664,9 +1661,7 @@ class GroupStepClass:
     if_changed: Optional[str]
     image: Optional[str]
     matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]]
-    notify: Optional[List[Union[TentacledNotify, NotifySimple]]]
-    """Array of notification options for this step"""
-
+    notify: Optional[List[DNotify]]
     parallelism: Optional[int]
     """The number of parallel jobs that will be created based on this step"""
 
@@ -1708,7 +1703,7 @@ class GroupStepClass:
     steps: Optional[List[Union[PurpleStep, StringStep]]]
     """A list of steps"""
 
-    def __init__(self, allow_dependency_failure: Optional[Union[bool, AllowDependencyFailureEnum]], allowed_teams: Optional[Union[List[str], str]], block: Optional[Union[str, BlockStep]], blocked_state: Optional[BlockedState], branches: Optional[Union[List[str], str]], depends_on: Optional[Union[List[Union[DependsOnClass, str]], str]], fields: Optional[List[Field]], id: Optional[str], identifier: Optional[str], step_if: Optional[str], key: Optional[str], label: Optional[str], name: Optional[str], prompt: Optional[str], type: Optional[BlockStepType], input: Optional[Union[str, InputStep]], agents: Optional[Union[Dict[str, Any], List[str]]], artifact_paths: Optional[Union[List[str], str]], cache: Optional[Union[List[str], CacheClass, str]], cancel_on_build_failing: Optional[Union[bool, AllowDependencyFailureEnum]], command: Optional[Union[List[str], CommandStep, str]], commands: Optional[Union[List[str], CommandStep, str]], concurrency: Optional[int], concurrency_group: Optional[str], concurrency_method: Optional[ConcurrencyMethod], env: Optional[Dict[str, Any]], if_changed: Optional[str], image: Optional[str], matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]], notify: Optional[List[Union[TentacledNotify, NotifySimple]]], parallelism: Optional[int], plugins: Optional[Union[List[Union[Dict[str, Any], str]], Dict[str, Any]]], priority: Optional[int], retry: Optional[Retry], signature: Optional[Signature], skip: Optional[Union[bool, str]], soft_fail: Optional[Union[bool, List[SoftFailElement], AllowDependencyFailureEnum]], timeout_in_minutes: Optional[int], script: Optional[CommandStep], continue_on_failure: Optional[Union[bool, AllowDependencyFailureEnum]], wait: Optional[Union[WaitStep, str]], waiter: Optional[WaitStep], step_async: Optional[Union[bool, AllowDependencyFailureEnum]], build: Optional[Build], trigger: Optional[Union[str, TriggerStep]], group: Optional[str], steps: Optional[List[Union[PurpleStep, StringStep]]]) -> None:
+    def __init__(self, allow_dependency_failure: Optional[Union[bool, AllowDependencyFailureEnum]], allowed_teams: Optional[Union[List[str], str]], block: Optional[Union[str, BlockStep]], blocked_state: Optional[BlockedState], branches: Optional[Union[List[str], str]], depends_on: Optional[Union[List[Union[DependsOnClass, str]], str]], fields: Optional[List[Field]], id: Optional[str], identifier: Optional[str], step_if: Optional[str], key: Optional[str], label: Optional[str], name: Optional[str], prompt: Optional[str], type: Optional[BlockStepType], input: Optional[Union[str, InputStep]], agents: Optional[Union[Dict[str, Any], List[str]]], artifact_paths: Optional[Union[List[str], str]], cache: Optional[Union[List[str], CacheClass, str]], cancel_on_build_failing: Optional[Union[bool, AllowDependencyFailureEnum]], command: Optional[Union[List[str], CommandStep, str]], commands: Optional[Union[List[str], CommandStep, str]], concurrency: Optional[int], concurrency_group: Optional[str], concurrency_method: Optional[ConcurrencyMethod], env: Optional[Dict[str, Any]], if_changed: Optional[str], image: Optional[str], matrix: Optional[Union[List[Union[int, bool, str]], MatrixClass]], notify: Optional[List[DNotify]], parallelism: Optional[int], plugins: Optional[Union[List[Union[Dict[str, Any], str]], Dict[str, Any]]], priority: Optional[int], retry: Optional[Retry], signature: Optional[Signature], skip: Optional[Union[bool, str]], soft_fail: Optional[Union[bool, List[SoftFailElement], AllowDependencyFailureEnum]], timeout_in_minutes: Optional[int], script: Optional[CommandStep], continue_on_failure: Optional[Union[bool, AllowDependencyFailureEnum]], wait: Optional[Union[WaitStep, str]], waiter: Optional[WaitStep], step_async: Optional[Union[bool, AllowDependencyFailureEnum]], build: Optional[Build], trigger: Optional[Union[str, TriggerStep]], group: Optional[str], steps: Optional[List[Union[PurpleStep, StringStep]]]) -> None:
         self.allow_dependency_failure = allow_dependency_failure
         self.allowed_teams = allowed_teams
         self.block = block
@@ -1789,7 +1784,7 @@ class GroupStepClass:
         if_changed = from_union([from_str, from_none], obj.get("if_changed"))
         image = from_union([from_str, from_none], obj.get("image"))
         matrix = from_union([lambda x: from_list(lambda x: from_union([from_int, from_bool, from_str], x), x), MatrixClass.from_dict, from_none], obj.get("matrix"))
-        notify = from_union([lambda x: from_list(lambda x: from_union([TentacledNotify.from_dict, NotifySimple], x), x), from_none], obj.get("notify"))
+        notify = from_union([lambda x: from_list(DNotify.from_dict, x), from_none], obj.get("notify"))
         parallelism = from_union([from_int, from_none], obj.get("parallelism"))
         plugins = from_union([lambda x: from_list(lambda x: from_union([lambda x: from_dict(lambda x: x, x), from_str], x), x), lambda x: from_dict(lambda x: x, x), from_none], obj.get("plugins"))
         priority = from_union([from_int, from_none], obj.get("priority"))
@@ -1870,7 +1865,7 @@ class GroupStepClass:
         if self.matrix is not None:
             result["matrix"] = from_union([lambda x: from_list(lambda x: from_union([from_int, from_bool, from_str], x), x), lambda x: to_class(MatrixClass, x), from_none], self.matrix)
         if self.notify is not None:
-            result["notify"] = from_union([lambda x: from_list(lambda x: from_union([lambda x: to_class(TentacledNotify, x), lambda x: to_enum(NotifySimple, x)], x), x), from_none], self.notify)
+            result["notify"] = from_union([lambda x: from_list(lambda x: to_class(DNotify, x), x), from_none], self.notify)
         if self.parallelism is not None:
             result["parallelism"] = from_union([from_int, from_none], self.parallelism)
         if self.plugins is not None:
@@ -1912,11 +1907,11 @@ class Schema:
     agents: Optional[Union[Dict[str, Any], List[str]]]
     env: Optional[Dict[str, Any]]
     image: Optional[str]
-    notify: Optional[List[Union[PurpleNotify, NotifySimple]]]
+    notify: Optional[List[BuildNotify]]
     steps: List[Union[GroupStepClass, StringStep]]
     """A list of steps"""
 
-    def __init__(self, agents: Optional[Union[Dict[str, Any], List[str]]], env: Optional[Dict[str, Any]], image: Optional[str], notify: Optional[List[Union[PurpleNotify, NotifySimple]]], steps: List[Union[GroupStepClass, StringStep]]) -> None:
+    def __init__(self, agents: Optional[Union[Dict[str, Any], List[str]]], env: Optional[Dict[str, Any]], image: Optional[str], notify: Optional[List[BuildNotify]], steps: List[Union[GroupStepClass, StringStep]]) -> None:
         self.agents = agents
         self.env = env
         self.image = image
@@ -1929,7 +1924,7 @@ class Schema:
         agents = from_union([lambda x: from_dict(lambda x: x, x), lambda x: from_list(from_str, x), from_none], obj.get("agents"))
         env = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("env"))
         image = from_union([from_str, from_none], obj.get("image"))
-        notify = from_union([lambda x: from_list(lambda x: from_union([PurpleNotify.from_dict, NotifySimple], x), x), from_none], obj.get("notify"))
+        notify = from_union([lambda x: from_list(BuildNotify.from_dict, x), from_none], obj.get("notify"))
         steps = from_list(lambda x: from_union([GroupStepClass.from_dict, StringStep], x), obj.get("steps"))
         return Schema(agents, env, image, notify, steps)
 
@@ -1942,7 +1937,7 @@ class Schema:
         if self.image is not None:
             result["image"] = from_union([from_str, from_none], self.image)
         if self.notify is not None:
-            result["notify"] = from_union([lambda x: from_list(lambda x: from_union([lambda x: to_class(PurpleNotify, x), lambda x: to_enum(NotifySimple, x)], x), x), from_none], self.notify)
+            result["notify"] = from_union([lambda x: from_list(lambda x: to_class(BuildNotify, x), x), from_none], self.notify)
         result["steps"] = from_list(lambda x: from_union([lambda x: to_class(GroupStepClass, x), lambda x: to_enum(StringStep, x)], x), self.steps)
         return result
 

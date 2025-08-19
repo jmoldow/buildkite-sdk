@@ -25,23 +25,24 @@ type Schema struct {
 	Agents            *Agents                `json:"agents"`
 	Env               map[string]interface{} `json:"env,omitempty"`
 	Image             *string                `json:"image,omitempty"`
-	Notify            []SchemaNotify         `json:"notify,omitempty"`
+	Notify            []BuildNotify          `json:"notify,omitempty"`
 	// A list of steps                       
 	Steps             []SchemaStep           `json:"steps"`
 }
 
-type PurpleNotify struct {
-	Email                *string                  `json:"email,omitempty"`
-	If                   *string                  `json:"if,omitempty"`
-	BasecampCampfire     *string                  `json:"basecamp_campfire,omitempty"`
-	Slack                *Slack                   `json:"slack"`
-	Webhook              *string                  `json:"webhook,omitempty"`
-	PagerdutyChangeEvent *string                  `json:"pagerduty_change_event,omitempty"`
-	GithubCommitStatus   *GithubCommitStatusClass `json:"github_commit_status,omitempty"`
-	GithubCheck          map[string]interface{}   `json:"github_check,omitempty"`
+// Array of notification options for this step
+type BuildNotify struct {
+	Email                *string                `json:"email,omitempty"`
+	If                   *string                `json:"if,omitempty"`
+	BasecampCampfire     *string                `json:"basecamp_campfire,omitempty"`
+	Slack                *Slack                 `json:"slack"`
+	Webhook              *string                `json:"webhook,omitempty"`
+	PagerdutyChangeEvent *string                `json:"pagerduty_change_event,omitempty"`
+	GithubCommitStatus   *GithubCommitStatus    `json:"github_commit_status,omitempty"`
+	GithubCheck          map[string]interface{} `json:"github_check,omitempty"`
 }
 
-type GithubCommitStatusClass struct {
+type GithubCommitStatus struct {
 	// GitHub commit status name        
 	Context                     *string `json:"context,omitempty"`
 }
@@ -94,8 +95,7 @@ type GroupStepClass struct {
 	IfChanged                                                                                *string                      `json:"if_changed,omitempty"`
 	Image                                                                                    *string                      `json:"image,omitempty"`
 	Matrix                                                                                   *MatrixUnion                 `json:"matrix"`
-	// Array of notification options for this step                                                                        
-	Notify                                                                                   []BlockStepNotify            `json:"notify,omitempty"`
+	Notify                                                                                   []DNotify                    `json:"notify,omitempty"`
 	// The number of parallel jobs that will be created based on this step                                                
 	Parallelism                                                                              *int64                       `json:"parallelism,omitempty"`
 	Plugins                                                                                  *Plugins                     `json:"plugins"`
@@ -238,8 +238,7 @@ type CommandStep struct {
 	Label                                                                                    *string                      `json:"label,omitempty"`
 	Matrix                                                                                   *MatrixUnion                 `json:"matrix"`
 	Name                                                                                     *string                      `json:"name,omitempty"`
-	// Array of notification options for this step                                                                        
-	Notify                                                                                   []Notify                     `json:"notify,omitempty"`
+	Notify                                                                                   []CommandNotify              `json:"notify,omitempty"`
 	// The number of parallel jobs that will be created based on this step                                                
 	Parallelism                                                                              *int64                       `json:"parallelism,omitempty"`
 	Plugins                                                                                  *Plugins                     `json:"plugins"`
@@ -275,12 +274,13 @@ type SoftFailElement struct {
 	ExitStatus                                                     *SoftFailExitStatus `json:"exit_status"`
 }
 
-type FluffyNotify struct {
-	BasecampCampfire   *string                  `json:"basecamp_campfire,omitempty"`
-	If                 *string                  `json:"if,omitempty"`
-	Slack              *Slack                   `json:"slack"`
-	GithubCommitStatus *GithubCommitStatusClass `json:"github_commit_status,omitempty"`
-	GithubCheck        map[string]interface{}   `json:"github_check,omitempty"`
+// Array of notification options for this step
+type CommandNotify struct {
+	BasecampCampfire   *string                `json:"basecamp_campfire,omitempty"`
+	If                 *string                `json:"if,omitempty"`
+	Slack              *Slack                 `json:"slack"`
+	GithubCommitStatus *GithubCommitStatus    `json:"github_commit_status,omitempty"`
+	GithubCheck        map[string]interface{} `json:"github_check,omitempty"`
 }
 
 // The conditions for retrying this step.
@@ -341,15 +341,16 @@ type InputStep struct {
 	Type                          *InputType                   `json:"type,omitempty"`
 }
 
-type TentacledNotify struct {
-	BasecampCampfire     *string                  `json:"basecamp_campfire,omitempty"`
-	If                   *string                  `json:"if,omitempty"`
-	Slack                *Slack                   `json:"slack"`
-	GithubCommitStatus   *GithubCommitStatusClass `json:"github_commit_status,omitempty"`
-	GithubCheck          map[string]interface{}   `json:"github_check,omitempty"`
-	Email                *string                  `json:"email,omitempty"`
-	Webhook              *string                  `json:"webhook,omitempty"`
-	PagerdutyChangeEvent *string                  `json:"pagerduty_change_event,omitempty"`
+// Array of notification options for this step
+type DNotify struct {
+	BasecampCampfire     *string                `json:"basecamp_campfire,omitempty"`
+	If                   *string                `json:"if,omitempty"`
+	Slack                *Slack                 `json:"slack"`
+	GithubCommitStatus   *GithubCommitStatus    `json:"github_commit_status,omitempty"`
+	GithubCheck          map[string]interface{} `json:"github_check,omitempty"`
+	Email                *string                `json:"email,omitempty"`
+	Webhook              *string                `json:"webhook,omitempty"`
+	PagerdutyChangeEvent *string                `json:"pagerduty_change_event,omitempty"`
 }
 
 // Waits for previous steps to pass before continuing
@@ -395,8 +396,7 @@ type PurpleStep struct {
 	IfChanged                                                                                *string                      `json:"if_changed,omitempty"`
 	Image                                                                                    *string                      `json:"image,omitempty"`
 	Matrix                                                                                   *MatrixUnion                 `json:"matrix"`
-	// Array of notification options for this step                                                                        
-	Notify                                                                                   []Notify                     `json:"notify,omitempty"`
+	Notify                                                                                   []CommandNotify              `json:"notify,omitempty"`
 	// The number of parallel jobs that will be created based on this step                                                
 	Parallelism                                                                              *int64                       `json:"parallelism,omitempty"`
 	Plugins                                                                                  *Plugins                     `json:"plugins"`
@@ -463,13 +463,6 @@ type WaitStep struct {
 	// Waits for previous steps to pass before continuing                                               
 	Wait                                                                   *string                      `json:"wait"`
 }
-
-type NotifySimple string
-
-const (
-	GithubCheck        NotifySimple = "github_check"
-	GithubCommitStatus NotifySimple = "github_commit_status"
-)
 
 type AllowDependencyFailureEnum string
 
@@ -592,30 +585,6 @@ func (x *Agents) UnmarshalJSON(data []byte) error {
 
 func (x *Agents) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, nil, nil, x.StringArray != nil, x.StringArray, false, nil, x.AnythingMap != nil, x.AnythingMap, false, nil, false)
-}
-
-// Array of notification options for this step
-type SchemaNotify struct {
-	Enum         *NotifySimple
-	PurpleNotify *PurpleNotify
-}
-
-func (x *SchemaNotify) UnmarshalJSON(data []byte) error {
-	x.PurpleNotify = nil
-	x.Enum = nil
-	var c PurpleNotify
-	object, err := unmarshalUnion(data, nil, nil, nil, nil, false, nil, true, &c, false, nil, true, &x.Enum, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.PurpleNotify = &c
-	}
-	return nil
-}
-
-func (x *SchemaNotify) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, nil, false, nil, x.PurpleNotify != nil, x.PurpleNotify, false, nil, x.Enum != nil, x.Enum, false)
 }
 
 type Slack struct {
@@ -984,29 +953,6 @@ func (x *Setup) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, nil, nil, x.UnionArray != nil, x.UnionArray, false, nil, x.UnionArrayMap != nil, x.UnionArrayMap, false, nil, false)
 }
 
-type Notify struct {
-	Enum         *NotifySimple
-	FluffyNotify *FluffyNotify
-}
-
-func (x *Notify) UnmarshalJSON(data []byte) error {
-	x.FluffyNotify = nil
-	x.Enum = nil
-	var c FluffyNotify
-	object, err := unmarshalUnion(data, nil, nil, nil, nil, false, nil, true, &c, false, nil, true, &x.Enum, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.FluffyNotify = &c
-	}
-	return nil
-}
-
-func (x *Notify) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, nil, false, nil, x.FluffyNotify != nil, x.FluffyNotify, false, nil, x.Enum != nil, x.Enum, false)
-}
-
 type Plugins struct {
 	AnythingMap map[string]interface{}
 	UnionArray  []Plugin
@@ -1145,29 +1091,6 @@ func (x *Input) UnmarshalJSON(data []byte) error {
 
 func (x *Input) MarshalJSON() ([]byte, error) {
 	return marshalUnion(nil, nil, nil, x.String, false, nil, x.InputStep != nil, x.InputStep, false, nil, false, nil, false)
-}
-
-type BlockStepNotify struct {
-	Enum            *NotifySimple
-	TentacledNotify *TentacledNotify
-}
-
-func (x *BlockStepNotify) UnmarshalJSON(data []byte) error {
-	x.TentacledNotify = nil
-	x.Enum = nil
-	var c TentacledNotify
-	object, err := unmarshalUnion(data, nil, nil, nil, nil, false, nil, true, &c, false, nil, true, &x.Enum, false)
-	if err != nil {
-		return err
-	}
-	if object {
-		x.TentacledNotify = &c
-	}
-	return nil
-}
-
-func (x *BlockStepNotify) MarshalJSON() ([]byte, error) {
-	return marshalUnion(nil, nil, nil, nil, false, nil, x.TentacledNotify != nil, x.TentacledNotify, false, nil, x.Enum != nil, x.Enum, false)
 }
 
 type BlockStepStep struct {

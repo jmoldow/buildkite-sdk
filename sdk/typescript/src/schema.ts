@@ -11,7 +11,7 @@ export interface Schema {
     agents?: string[] | { [key: string]: any };
     env?:    { [key: string]: any };
     image?:  string;
-    notify?: Array<PurpleNotify | NotifySimple>;
+    notify?: BuildNotify[];
     /**
      * A list of steps
      */
@@ -19,7 +19,10 @@ export interface Schema {
     [property: string]: any;
 }
 
-export interface PurpleNotify {
+/**
+ * Array of notification options for this step
+ */
+export interface BuildNotify {
     email?:                  string;
     if?:                     string;
     basecamp_campfire?:      string;
@@ -41,11 +44,6 @@ export interface NotifySlackObject {
     channels?: string[];
     message?:  string;
     [property: string]: any;
-}
-
-export enum NotifySimple {
-    GithubCheck = "github_check",
-    GithubCommitStatus = "github_commit_status",
 }
 
 /**
@@ -111,10 +109,7 @@ export interface GroupStepClass {
     if_changed?:         string;
     image?:              string;
     matrix?:             Array<boolean | number | string> | MatrixObject;
-    /**
-     * Array of notification options for this step
-     */
-    notify?: Array<TentacledNotify | NotifySimple>;
+    notify?:             DNotify[];
     /**
      * The number of parallel jobs that will be created based on this step
      */
@@ -352,10 +347,7 @@ export interface CommandStep {
     label?:              string;
     matrix?:             Array<boolean | number | string> | MatrixObject;
     name?:               string;
-    /**
-     * Array of notification options for this step
-     */
-    notify?: Array<FluffyNotify | NotifySimple>;
+    notify?:             CommandNotify[];
     /**
      * The number of parallel jobs that will be created based on this step
      */
@@ -425,7 +417,10 @@ export enum ExitStatusEnum {
     Empty = "*",
 }
 
-export interface FluffyNotify {
+/**
+ * Array of notification options for this step
+ */
+export interface CommandNotify {
     basecamp_campfire?:    string;
     if?:                   string;
     slack?:                NotifySlackObject | string;
@@ -545,7 +540,10 @@ export enum InputType {
     Input = "input",
 }
 
-export interface TentacledNotify {
+/**
+ * Array of notification options for this step
+ */
+export interface DNotify {
     basecamp_campfire?:      string;
     if?:                     string;
     slack?:                  NotifySlackObject | string;
@@ -619,10 +617,7 @@ export interface PurpleStep {
     if_changed?:         string;
     image?:              string;
     matrix?:             Array<boolean | number | string> | MatrixObject;
-    /**
-     * Array of notification options for this step
-     */
-    notify?: Array<FluffyNotify | NotifySimple>;
+    notify?:             CommandNotify[];
     /**
      * The number of parallel jobs that will be created based on this step
      */
@@ -923,10 +918,10 @@ const typeMap: any = {
         { json: "agents", js: "agents", typ: u(undefined, u(a(""), m("any"))) },
         { json: "env", js: "env", typ: u(undefined, m("any")) },
         { json: "image", js: "image", typ: u(undefined, "") },
-        { json: "notify", js: "notify", typ: u(undefined, a(u(r("PurpleNotify"), r("NotifySimple")))) },
+        { json: "notify", js: "notify", typ: u(undefined, a(r("BuildNotify"))) },
         { json: "steps", js: "steps", typ: a(u(r("GroupStepClass"), r("StringStep"))) },
     ], "any"),
-    "PurpleNotify": o([
+    "BuildNotify": o([
         { json: "email", js: "email", typ: u(undefined, "") },
         { json: "if", js: "if", typ: u(undefined, "") },
         { json: "basecamp_campfire", js: "basecamp_campfire", typ: u(undefined, "") },
@@ -973,7 +968,7 @@ const typeMap: any = {
         { json: "if_changed", js: "if_changed", typ: u(undefined, "") },
         { json: "image", js: "image", typ: u(undefined, "") },
         { json: "matrix", js: "matrix", typ: u(undefined, u(a(u(true, 0, "")), r("MatrixObject"))) },
-        { json: "notify", js: "notify", typ: u(undefined, a(u(r("TentacledNotify"), r("NotifySimple")))) },
+        { json: "notify", js: "notify", typ: u(undefined, a(r("DNotify"))) },
         { json: "parallelism", js: "parallelism", typ: u(undefined, 0) },
         { json: "plugins", js: "plugins", typ: u(undefined, u(a(u(m("any"), "")), m("any"))) },
         { json: "priority", js: "priority", typ: u(undefined, 0) },
@@ -1065,7 +1060,7 @@ const typeMap: any = {
         { json: "label", js: "label", typ: u(undefined, "") },
         { json: "matrix", js: "matrix", typ: u(undefined, u(a(u(true, 0, "")), r("MatrixObject"))) },
         { json: "name", js: "name", typ: u(undefined, "") },
-        { json: "notify", js: "notify", typ: u(undefined, a(u(r("FluffyNotify"), r("NotifySimple")))) },
+        { json: "notify", js: "notify", typ: u(undefined, a(r("CommandNotify"))) },
         { json: "parallelism", js: "parallelism", typ: u(undefined, 0) },
         { json: "plugins", js: "plugins", typ: u(undefined, u(a(u(m("any"), "")), m("any"))) },
         { json: "priority", js: "priority", typ: u(undefined, 0) },
@@ -1088,7 +1083,7 @@ const typeMap: any = {
     "SoftFailElement": o([
         { json: "exit_status", js: "exit_status", typ: u(undefined, u(r("ExitStatusEnum"), 0)) },
     ], "any"),
-    "FluffyNotify": o([
+    "CommandNotify": o([
         { json: "basecamp_campfire", js: "basecamp_campfire", typ: u(undefined, "") },
         { json: "if", js: "if", typ: u(undefined, "") },
         { json: "slack", js: "slack", typ: u(undefined, u(r("NotifySlackObject"), "")) },
@@ -1131,7 +1126,7 @@ const typeMap: any = {
         { json: "prompt", js: "prompt", typ: u(undefined, "") },
         { json: "type", js: "type", typ: u(undefined, r("InputType")) },
     ], false),
-    "TentacledNotify": o([
+    "DNotify": o([
         { json: "basecamp_campfire", js: "basecamp_campfire", typ: u(undefined, "") },
         { json: "if", js: "if", typ: u(undefined, "") },
         { json: "slack", js: "slack", typ: u(undefined, u(r("NotifySlackObject"), "")) },
@@ -1171,7 +1166,7 @@ const typeMap: any = {
         { json: "if_changed", js: "if_changed", typ: u(undefined, "") },
         { json: "image", js: "image", typ: u(undefined, "") },
         { json: "matrix", js: "matrix", typ: u(undefined, u(a(u(true, 0, "")), r("MatrixObject"))) },
-        { json: "notify", js: "notify", typ: u(undefined, a(u(r("FluffyNotify"), r("NotifySimple")))) },
+        { json: "notify", js: "notify", typ: u(undefined, a(r("CommandNotify"))) },
         { json: "parallelism", js: "parallelism", typ: u(undefined, 0) },
         { json: "plugins", js: "plugins", typ: u(undefined, u(a(u(m("any"), "")), m("any"))) },
         { json: "priority", js: "priority", typ: u(undefined, 0) },
@@ -1220,10 +1215,6 @@ const typeMap: any = {
         { json: "type", js: "type", typ: u(undefined, r("WaiterType")) },
         { json: "wait", js: "wait", typ: u(undefined, u(null, "")) },
     ], false),
-    "NotifySimple": [
-        "github_check",
-        "github_commit_status",
-    ],
     "AllowDependencyFailureEnum": [
         "false",
         "true",
